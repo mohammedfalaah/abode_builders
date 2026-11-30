@@ -10,12 +10,7 @@ import WhatsAppSticky from "@/components/WhatsAppSticky";
 import QuoteModal from "@/components/QuoteModal";
 import StoryModal from "@/components/StoryModal";
 import { ModalProvider, useModal } from "@/context/ModalContext";
-import { Project } from "@/types";
-import {
-  getProjectStories,
-  getCinematicReveals,
-  getCraftDetails,
-} from "@/data/projects";
+import { Project, ProjectStory, CinematicReveal, CraftDetail } from "@/types";
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,6 +27,106 @@ import {
   Sparkles,
   Check,
 } from "lucide-react";
+
+// Self-contained helper functions to ensure zero Turbopack module resolution or caching issues
+function getProjectStories(project: Project): ProjectStory[] {
+  if (project.stories && project.stories.length > 0) {
+    return project.stories;
+  }
+
+  return [
+    {
+      id: "concept",
+      number: "01",
+      title: "THE CONCEPT",
+      subtitle: "Site Harmony & Spatial Orientation",
+      description: project.designConcept,
+      highlights: [
+        "Climate-responsive orientation maximizing daylight",
+        "Natural air circulation across internal courtyards",
+        "Dialogue with native topography and landscaping",
+      ],
+      image: project.gallery[0] || project.image,
+      imageCaption: "Architectural concept capturing natural tropical light",
+    },
+    {
+      id: "architecture",
+      number: "02",
+      title: "THE ARCHITECTURE",
+      subtitle: "Geometric Clarity & Deep Overhangs",
+      description: project.overview,
+      highlights: [
+        "Recessed fenestrations shielding against direct sun",
+        "Cantilevered verandahs extending living spaces outdoors",
+        "Volumetric play balancing intimacy and grandeur",
+      ],
+      image: project.gallery[1] || project.heroImage,
+      imageCaption: "Volumetric spatial transitions between living zones",
+    },
+    {
+      id: "materials",
+      number: "03",
+      title: "MATERIALS",
+      subtitle: "Tactile Finishes That Age With Grace",
+      description: `Constructed with honest, enduring materials: ${project.materials.map((m) => m.name).join(", ")}. Each chosen for longevity in Kerala's climate and organic patina.`,
+      highlights: project.materials.map((m) => `${m.name}: ${m.description}`),
+      image: project.gallery[2] || project.image,
+      imageCaption: "Tactile materiality curated for natural aging",
+    },
+    {
+      id: "living",
+      number: "04",
+      title: "LIVING EXPERIENCE",
+      subtitle: "Seamless Indoor-Outdoor Living",
+      description:
+        "Every threshold dissolves into nature. Pocket sliding glass doors, private water features, and sheltered verandahs invite the outdoors into everyday family life.",
+      highlights: [
+        "Unobstructed views onto lush tropical foliage",
+        "Evaporative cooling through water features",
+        "Bespoke circadian illumination choreography",
+      ],
+      image: project.gallery[3] || project.heroImage,
+      imageCaption: "Living spaces blending seamlessly with outdoor gardens",
+    },
+  ];
+}
+
+function getCinematicReveals(project: Project): CinematicReveal[] {
+  if (project.cinematicReveals && project.cinematicReveals.length > 0) {
+    return project.cinematicReveals;
+  }
+
+  return [
+    {
+      quote: "Architecture that embraces natural light.",
+      subtext: "Morning sun filtering through hand-crafted architectural screens.",
+      image: project.gallery[0] || project.heroImage,
+    },
+    {
+      quote: "Materials that age beautifully with time.",
+      subtext: "Natural stone, timber, and concrete patinating in harmony with the land.",
+      image: project.gallery[1] || project.image,
+    },
+    {
+      quote: "Where modern architecture meets living nature.",
+      subtext: "A serene sanctuary designed for timeless everyday living.",
+      image: project.gallery[2] || project.heroImage,
+    },
+  ];
+}
+
+function getCraftDetails(project: Project): CraftDetail[] {
+  if (project.craftDetails && project.craftDetails.length > 0) {
+    return project.craftDetails;
+  }
+
+  return project.materials.slice(0, 4).map((m, idx) => ({
+    title: m.name,
+    tag: idx === 0 ? "Structure" : idx === 1 ? "Envelope" : idx === 2 ? "Joinery" : "Surfaces",
+    description: m.description,
+    image: project.gallery[idx % project.gallery.length] || project.image,
+  }));
+}
 
 interface ProjectDetailViewProps {
   project: Project;
