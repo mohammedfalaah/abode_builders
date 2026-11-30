@@ -157,9 +157,15 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#E8DDCC] shrink-0" />
-                <a href={`tel:${COMPANY_INFO.phone}`} className="hover:text-[#E8DDCC]">
-                  {COMPANY_INFO.phone}
-                </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a href={`tel:${COMPANY_INFO.phone}`} className="hover:text-[#E8DDCC]">
+                    {COMPANY_INFO.phone}
+                  </a>
+                  <span className="text-[#B5A18A]">•</span>
+                  <a href={`tel:${COMPANY_INFO.secondaryPhone}`} className="hover:text-[#E8DDCC]">
+                    {COMPANY_INFO.secondaryPhone}
+                  </a>
+                </div>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#E8DDCC] shrink-0" />

@@ -177,7 +177,7 @@ export default function Contact() {
                     </label>
                     <input
                       type="tel"
-                      placeholder="+91 98470 12345"
+                      placeholder="+91 79077 77369"
                       value={formData.phoneNumber}
                       onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                       className={`w-full bg-[#F8F6F1] border ${
@@ -309,18 +309,23 @@ export default function Contact() {
               </h3>
 
               <div className="space-y-4 pt-2">
-                <a
-                  href={`tel:${COMPANY_INFO.phone}`}
-                  className="flex items-start gap-3.5 group text-sm text-[#252522]/80 hover:text-[#8A7158] transition-colors"
-                >
-                  <div className="w-9 h-9 rounded-full bg-[#F8F6F1] border border-[#E8DDCC] flex items-center justify-center shrink-0 group-hover:border-[#8A7158]">
+                <div className="flex items-start gap-3.5 group text-sm text-[#252522]/80 transition-colors">
+                  <div className="w-9 h-9 rounded-full bg-[#F8F6F1] border border-[#E8DDCC] flex items-center justify-center shrink-0">
                     <Phone className="w-4 h-4 text-[#8A7158]" />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-[#8A7158] font-bold block">Direct Studio Line</span>
-                    <span className="font-semibold text-[#252522]">{COMPANY_INFO.phone}</span>
+                    <span className="text-[10px] uppercase tracking-wider text-[#8A7158] font-bold block">Direct Studio Lines</span>
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 mt-0.5">
+                      <a href={`tel:${COMPANY_INFO.phone}`} className="font-semibold text-[#252522] hover:text-[#8A7158] transition-colors">
+                        {COMPANY_INFO.phone}
+                      </a>
+                      <span className="text-[#B5A18A]">•</span>
+                      <a href={`tel:${COMPANY_INFO.secondaryPhone}`} className="font-semibold text-[#252522] hover:text-[#8A7158] transition-colors">
+                        {COMPANY_INFO.secondaryPhone}
+                      </a>
+                    </div>
                   </div>
-                </a>
+                </div>
 
                 <a
                   href={`https://wa.me/${COMPANY_INFO.whatsapp}?text=${encodeURIComponent(COMPANY_INFO.whatsappMessage)}`}
@@ -333,7 +338,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <span className="text-[10px] uppercase tracking-wider text-[#8A7158] font-bold block">Instant Messaging</span>
-                    <span className="font-semibold text-[#252522]">WhatsApp +91 98470 12345</span>
+                    <span className="font-semibold text-[#252522]">WhatsApp {COMPANY_INFO.whatsappFormatted}</span>
                   </div>
                 </a>
 

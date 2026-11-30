@@ -219,7 +219,7 @@ export default function QuoteModal() {
                       </label>
                       <input
                         type="tel"
-                        placeholder="+91 98470 00000"
+                        placeholder="+91 79077 77369"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         className={`w-full bg-[#F8F6F1] border ${
@@ -325,7 +325,7 @@ export default function QuoteModal() {
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-2 text-xs text-[#252522]/70 font-medium">
                       <Phone className="w-3.5 h-3.5 text-[#8A7158]" />
-                      <span>Direct line: {COMPANY_INFO.phone}</span>
+                      <span>Direct: {COMPANY_INFO.phone} / {COMPANY_INFO.secondaryPhone}</span>
                     </div>
 
                     <button

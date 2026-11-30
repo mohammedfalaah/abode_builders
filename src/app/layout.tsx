@@ -68,7 +68,7 @@ export default function RootLayout({
     logo: "https://abodebuilders.com/logo-dark.png",
     image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
     description: COMPANY_INFO.description,
-    telephone: COMPANY_INFO.phone,
+    telephone: [COMPANY_INFO.phone, COMPANY_INFO.secondaryPhone],
     email: COMPANY_INFO.email,
     address: {
       "@type": "PostalAddress",
