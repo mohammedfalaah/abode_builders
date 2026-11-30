@@ -51,7 +51,16 @@ export default async function ProjectPage({ params }: PageProps) {
     notFound();
   }
 
+  const currentIndex = PROJECTS.findIndex((p) => p.slug === slug);
+  const nextIndex = (currentIndex + 1) % PROJECTS.length;
+  const nextProject = PROJECTS[nextIndex];
   const relatedProjects = PROJECTS.filter((p) => p.slug !== slug).slice(0, 2);
 
-  return <ProjectDetailView project={project} relatedProjects={relatedProjects} />;
+  return (
+    <ProjectDetailView
+      project={project}
+      nextProject={nextProject}
+      relatedProjects={relatedProjects}
+    />
+  );
 }

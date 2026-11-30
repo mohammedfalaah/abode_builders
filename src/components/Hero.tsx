@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { color, motion } from "framer-motion";
 import { ArrowRight, MessageSquare, Play } from "lucide-react";
 import { COMPANY_INFO } from "@/data/company";
 import { useModal } from "@/context/ModalContext";

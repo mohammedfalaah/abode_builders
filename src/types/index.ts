@@ -1,15 +1,44 @@
+export interface ProjectStory {
+  id: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  highlights: string[];
+  image: string;
+  imageCaption?: string;
+}
+
+export interface CinematicReveal {
+  quote: string;
+  subtext?: string;
+  image: string;
+}
+
+export interface CraftDetail {
+  title: string;
+  tag: string;
+  description: string;
+  image: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
   name: string;
   tagline: string;
+  headline?: string;
   category: "Residential" | "Villas" | "Contemporary" | "Interior";
   categories: string[];
   location: string;
   city: string;
   year: string;
   area: string;
+  siteFootprint?: string;
   status: "Completed" | "Ongoing" | "Featured";
+  architecturalStyle?: string;
+  clientType?: string;
+  constructionDuration?: string;
   featured: boolean;
   image: string;
   heroImage: string;
@@ -29,6 +58,9 @@ export interface Project {
     label: string;
     value: string;
   }[];
+  stories?: ProjectStory[];
+  cinematicReveals?: CinematicReveal[];
+  craftDetails?: CraftDetail[];
 }
 
 export interface Service {
