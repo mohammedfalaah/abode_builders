@@ -13,11 +13,13 @@ export const metadata: Metadata = {
     "Modern Architecture",
     "Contemporary Villas",
     "Kerala Modern Homes",
+    "Perinthalmanna Builders",
+    "Angadipuram Architects",
+    "Malappuram Home Builders",
     "Sustainable Home Design",
     "Custom Residential Construction",
     "Interior Design Architecture",
-    "Kochi Home Builders",
-    "Bangalore Architects",
+    "Kerala Luxury Architects",
   ],
   authors: [{ name: "Abode Builders" }],
   openGraph: {
@@ -80,8 +82,8 @@ export default function RootLayout({
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: "9.96739",
-      longitude: "76.287883",
+      latitude: "10.9785",
+      longitude: "76.2255",
     },
     openingHoursSpecification: [
       {

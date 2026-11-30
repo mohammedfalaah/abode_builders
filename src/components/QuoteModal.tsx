@@ -255,7 +255,7 @@ export default function QuoteModal() {
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. Kochi, Wayanad, Bangalore"
+                        placeholder="e.g. Perinthalmanna, Calicut, Kochi"
                         value={formData.location}
                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                         className={`w-full bg-[#F8F6F1] border ${

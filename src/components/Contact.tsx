@@ -213,7 +213,7 @@ export default function Contact() {
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Kochi, Bangalore, Wayanad"
+                      placeholder="e.g. Perinthalmanna, Calicut, Kochi"
                       value={formData.projectLocation}
                       onChange={(e) => setFormData({ ...formData, projectLocation: e.target.value })}
                       className={`w-full bg-[#F8F6F1] border ${
@@ -355,23 +355,31 @@ export default function Contact() {
                   </div>
                 </a>
 
-                <div className="flex items-start gap-3.5 text-sm text-[#252522]/80">
-                  <div className="w-9 h-9 rounded-full bg-[#F8F6F1] border border-[#E8DDCC] flex items-center justify-center shrink-0">
+                <a
+                  href={COMPANY_INFO.office.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-3.5 text-sm text-[#252522]/80 hover:text-[#8A7158] transition-colors group"
+                >
+                  <div className="w-9 h-9 rounded-full bg-[#F8F6F1] border border-[#E8DDCC] flex items-center justify-center shrink-0 group-hover:border-[#8A7158]">
                     <MapPin className="w-4 h-4 text-[#8A7158]" />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-[#8A7158] font-bold block">Principal Studio</span>
-                    <span className="font-semibold text-[#252522]">
-                      {COMPANY_INFO.office.address}, {COMPANY_INFO.office.city}, {COMPANY_INFO.office.state}
+                    <span className="text-[10px] uppercase tracking-wider text-[#8A7158] font-bold block">Head Studio & Office</span>
+                    <span className="font-semibold text-[#252522] block leading-snug">
+                      {COMPANY_INFO.office.fullAddress}
+                    </span>
+                    <span className="text-[11px] text-[#8A7158] font-medium mt-1 inline-flex items-center gap-1">
+                      Open in Google Maps ↗
                     </span>
                   </div>
-                </div>
+                </a>
               </div>
 
               {/* Regional Studios in Sand pills */}
               <div className="pt-4 border-t border-[#E8DDCC]">
                 <span className="text-[10px] uppercase tracking-wider text-[#8A7158] font-bold block mb-2">
-                  Regional Studios
+                  Key Locations
                 </span>
                 <div className="flex flex-wrap gap-2 text-xs">
                   {COMPANY_INFO.regionalOffices.map((ro) => (
@@ -391,13 +399,20 @@ export default function Contact() {
               <div className="p-4 bg-[#F8F6F1] border-b border-[#E8DDCC] flex items-center justify-between text-xs">
                 <span className="text-[#8A7158] font-bold flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5" />
-                  Kochi Principal Studio
+                  Perinthalmanna Head Studio
                 </span>
-                <span className="text-[#252522]/60">Mon - Sat: 9:00 AM - 6:30 PM</span>
+                <a
+                  href={COMPANY_INFO.office.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs uppercase tracking-wider text-[#8A7158] hover:text-[#252522] font-bold transition-colors"
+                >
+                  Get Directions ↗
+                </a>
               </div>
               <div className="relative aspect-[16/9] w-full bg-[#F8F6F1]">
                 <iframe
-                  title="Abode Builders Office Location"
+                  title="Abode Builders Office Location - Perinthalmanna"
                   src={COMPANY_INFO.office.googleMapsEmbed}
                   width="100%"
                   height="100%"

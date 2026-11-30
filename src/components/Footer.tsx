@@ -151,9 +151,14 @@ export default function Footer() {
             <div className="space-y-3 text-xs sm:text-sm text-[#F8F6F1]/80">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#E8DDCC] shrink-0 mt-0.5" />
-                <span>
-                  {COMPANY_INFO.office.address}, {COMPANY_INFO.office.city}, {COMPANY_INFO.office.state} - {COMPANY_INFO.office.pincode}
-                </span>
+                <a
+                  href={COMPANY_INFO.office.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#E8DDCC] transition-colors leading-relaxed"
+                >
+                  {COMPANY_INFO.office.fullAddress}
+                </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#E8DDCC] shrink-0" />
@@ -180,7 +185,7 @@ export default function Footer() {
                 Regional Studios:
               </span>
               <p className="text-xs text-[#F8F6F1]/70">
-                Kochi • Bangalore • Kozhikode • Wayanad
+                Perinthalmanna • Kozhikode • Kochi • Malappuram
               </p>
             </div>
           </div>
