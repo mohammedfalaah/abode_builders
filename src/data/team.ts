@@ -1,0 +1,48 @@
+import { TeamMember } from "@/types";
+
+export const TEAM_MEMBERS: TeamMember[] = [
+  {
+    id: "1",
+    name: "Ar. Arjun Menon",
+    role: "Principal Architect & Founder",
+    discipline: "Architectural Design",
+    experience: "14+ Years",
+    location: "Perinthalmanna & Kochi",
+    bio: "Specializing in climate-responsive Kerala homes, passive courtyard cooling, and tactile earth-and-timber architecture.",
+    image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1000&auto=format&fit=crop",
+    linkedin: "https://linkedin.com",
+  },
+  {
+    id: "2",
+    name: "Eng. Suhail Rahman",
+    role: "Head of Structural & Civil Engineering",
+    discipline: "Structural Engineering",
+    experience: "12+ Years",
+    location: "Perinthalmanna",
+    bio: "Leads structural precision, cantilevered concrete engineering, foundation integrity, and end-to-end site quality control.",
+    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=1000&auto=format&fit=crop",
+    linkedin: "https://linkedin.com",
+  },
+  {
+    id: "3",
+    name: "Ar. Meera Krishnan",
+    role: "Director of Interior Architecture",
+    discipline: "Interiors & Materiality",
+    experience: "10+ Years",
+    location: "Kozhikode",
+    bio: "Curates warm minimalist interiors, bespoke teakwood joinery, natural stone surfaces, and circadian lighting.",
+    image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=1000&auto=format&fit=crop",
+    linkedin: "https://linkedin.com",
+  },
+  {
+    id: "4",
+    name: "Faisal K.",
+    role: "Senior Project & Execution Manager",
+    discipline: "Project Delivery",
+    experience: "11+ Years",
+    location: "Malappuram & Calicut",
+    bio: "Oversees turnkey timelines, transparent client cost tracking, master craftsmanship coordination, and timely handovers.",
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000&auto=format&fit=crop",
+    linkedin: "https://linkedin.com",
+  },
+];

@@ -21,6 +21,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { name: "Projects", href: "/projects", sectionId: "projects" },
   { name: "Services", href: "/#services", sectionId: "services" },
   { name: "Process", href: "/#process", sectionId: "process" },
+  { name: "Team", href: "/#team", sectionId: "team" },
   { name: "Contact", href: "/#contact", sectionId: "contact" },
 ];
 
@@ -54,7 +55,7 @@ export default function Navbar() {
       return;
     }
 
-    const sections = ["home", "about", "projects", "services", "process", "contact"];
+    const sections = ["home", "about", "projects", "services", "process", "team", "contact"];
 
     const handleScrollSpy = () => {
       const scrollPosition = window.scrollY + 160;
@@ -85,9 +86,34 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScrollSpy);
   }, [pathname]);
 
-  // Close mobile menu on route change
+  // Close mobile menu on route change & handle cross-page hash scrolling
   useEffect(() => {
     setMobileMenuOpen(false);
+
+    if (pathname === "/") {
+      const pendingTarget =
+        sessionStorage.getItem("abode_scroll_target") ||
+        window.location.hash.replace("#", "");
+
+      if (pendingTarget && pendingTarget !== "home") {
+        sessionStorage.removeItem("abode_scroll_target");
+        // Wait for homepage sections to mount before scrolling
+        const timer = setTimeout(() => {
+          const target = document.getElementById(pendingTarget);
+          if (target) {
+            const navOffset = 90;
+            const elementPosition = target.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - navOffset;
+            window.scrollTo({
+              top: offsetPosition,
+              behavior: "smooth",
+            });
+            setActiveSection(pendingTarget);
+          }
+        }, 120);
+        return () => clearTimeout(timer);
+      }
+    }
   }, [pathname]);
 
   // Prevent body scroll when mobile menu is open & listen for ESC key
@@ -138,9 +164,15 @@ export default function Navbar() {
           setActiveSection(link.sectionId);
         }
       } else {
-        // Navigating back to home section from another page
+        // Navigating back to home section from another page (e.g., /projects -> /#services)
         e.preventDefault();
-        router.push(link.href);
+        if (link.sectionId === "home") {
+          sessionStorage.removeItem("abode_scroll_target");
+          router.push("/");
+        } else {
+          sessionStorage.setItem("abode_scroll_target", link.sectionId);
+          router.push(`/#${link.sectionId}`);
+        }
       }
     },
     [pathname, router]

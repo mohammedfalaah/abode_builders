@@ -99,6 +99,7 @@ export default function Hero() {
             >
               <MessageSquare className="w-4 h-4 text-[#777B63]" />
               <span>WhatsApp / Talk to Us</span>
+              
             </a>
           </motion.div>
         </div>

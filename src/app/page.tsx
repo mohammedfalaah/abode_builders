@@ -9,6 +9,7 @@ import FeaturedProjects from "@/components/FeaturedProjects";
 import Showcase from "@/components/Showcase";
 import Services from "@/components/Services";
 import Process from "@/components/Process";
+import Team from "@/components/Team";
 import Testimonials from "@/components/Testimonials";
 import CTA from "@/components/CTA";
 import Contact from "@/components/Contact";
@@ -46,7 +47,10 @@ export default function Home() {
         {/* 7. Our Process - Horizontal Desktop / Vertical Mobile Timeline */}
         <Process />
 
-        {/* 8. Testimonials - Words From Our Homeowners */}
+        {/* 8. Our Team - Studio Architects & Engineers */}
+        <Team />
+
+        {/* 9. Testimonials - Words From Our Homeowners */}
         <Testimonials />
 
         {/* 9. Architectural Conversation CTA */}

@@ -12,6 +12,7 @@ const FOOTER_NAV = [
   { name: "Projects", href: "/projects" },
   { name: "Services", href: "/#services" },
   { name: "Process", href: "/#process" },
+  { name: "Team", href: "/#team" },
   { name: "Contact", href: "/#contact" },
 ];
 
