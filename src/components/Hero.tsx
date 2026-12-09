@@ -23,10 +23,10 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative w-full bg-[#E8DDCB]/45 p-2 sm:p-3 lg:p-4 text-[#292925]"
+      className="relative w-full min-h-screen bg-[#F7F5EF] text-[#292925] overflow-hidden flex flex-col justify-between"
     >
-      {/* Large Rounded Main Website Hero Container */}
-      <div className="relative min-h-[calc(100vh-1rem)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2rem)] w-full rounded-[24px] sm:rounded-[34px] bg-[#F7F5EF] border border-[#D8C4A5]/60 shadow-[0_24px_70px_-15px_rgba(41,41,37,0.08)] overflow-hidden flex flex-col justify-between">
+      {/* Full-Bleed Hero Container */}
+      <div className="relative min-h-screen w-full flex flex-col justify-between">
         {/* Existing Architectural Background Image with Subtle Scale & Bright Ivory Overlay */}
         <div className="absolute inset-0 z-0">
           <motion.div
