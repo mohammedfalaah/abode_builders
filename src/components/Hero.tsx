@@ -6,7 +6,6 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { COMPANY_INFO } from "@/data/company";
-import ArchitecturalSculpture from "./ArchitecturalSculpture";
 
 export default function Hero() {
   const prefersReducedMotion = useReducedMotion();
@@ -103,11 +102,6 @@ export default function Hero() {
               <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </motion.div>
-
-          {/* Central Floating 3D Architectural Sculpture */}
-          <div className="mt-4 sm:mt-6">
-            <ArchitecturalSculpture />
-          </div>
         </div>
 
         {/* Bottom Horizontal Information Strip */}
