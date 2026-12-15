@@ -103,13 +103,18 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="light">
+    <html lang="en" className="light" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
+        />
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link
+          rel="dns-prefetch"
+          href="https://oowffyalnmnchejdfdtw.supabase.co"
         />
         <link
           href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { projectSchema } from "@/lib/validation/schemas";
@@ -93,6 +93,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    revalidateTag("cms-content", "max");
     revalidatePath("/");
     revalidatePath("/projects");
     revalidatePath(`/projects/${project.slug}`);

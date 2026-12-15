@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -49,6 +49,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       }
     }
 
+    revalidateTag("cms-content", "max");
     revalidatePath("/");
     revalidatePath("/projects");
     if (project?.slug) {
@@ -78,6 +79,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  revalidateTag("cms-content", "max");
   revalidatePath("/");
   revalidatePath("/projects");
 

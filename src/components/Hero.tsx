@@ -43,6 +43,9 @@ export default function Hero({ stats, heroContent }: HeroProps = {}) {
             alt="Abode Builders - Modern Tropical Luxury Residence"
             fill
             priority
+            fetchPriority="high"
+            quality={85}
+            sizes="100vw"
             className="object-cover object-center"
           />
         </motion.div>
@@ -68,19 +71,14 @@ export default function Hero({ stats, heroContent }: HeroProps = {}) {
             </span>
           </motion.div>
 
-          {/* Main Headline in Charcoal and Earth Brown */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="font-serif text-5xl sm:text-7xl lg:text-8xl tracking-tight text-[#252522] leading-[1.05]"
-          >
+          {/* Main Headline in Charcoal and Earth Brown — immediately visible for fast LCP */}
+          <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl tracking-tight text-[#252522] leading-[1.05]">
             {headline}{" "}
             <br />
             <span className="italic font-normal text-[#8A7158]">
               {highlighted}
             </span>
-          </motion.h1>
+          </h1>
 
           {/* Supporting Text */}
           <motion.p

@@ -159,23 +159,33 @@ function ProjectDetailViewContent({
   const heroImageScale = useTransform(scrollYProgress, [0, 0.25], [1, 1.15]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0.2]);
 
-  // Storytelling Scroll Observer for Desktop Sticky Layout
+  // Storytelling IntersectionObserver for Desktop Sticky Layout (zero scroll-handler layout thrashing)
   const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const windowCenter = window.innerHeight * 0.45;
-      storyRefs.current.forEach((el, index) => {
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= windowCenter && rect.bottom >= windowCenter) {
-          setActiveStoryIndex(index);
-        }
-      });
-    };
+    const elements = storyRefs.current.filter(Boolean) as HTMLDivElement[];
+    if (elements.length === 0) return;
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute("data-story-index"));
+            if (!Number.isNaN(idx)) {
+              setActiveStoryIndex(idx);
+            }
+          }
+        }
+      },
+      { rootMargin: "-40% 0px -40% 0px", threshold: 0 }
+    );
+
+    elements.forEach((el, idx) => {
+      el.setAttribute("data-story-index", String(idx));
+      observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, [stories.length]);
 
   // Keyboard navigation for Lightbox

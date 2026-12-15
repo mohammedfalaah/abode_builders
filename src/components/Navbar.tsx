@@ -33,18 +33,24 @@ export default function Navbar() {
   const router = useRouter();
   const { openQuote } = useModal();
 
-  // Handle scroll state for navbar glassmorphism transition
+  // Handle scroll state for navbar glassmorphism transition (rAF-throttled)
   useEffect(() => {
+    let ticking = false;
     const handleScrollState = () => {
-      setScrolled(window.scrollY > 25);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 25);
+        ticking = false;
+      });
     };
 
-    handleScrollState();
+    setScrolled(window.scrollY > 25);
     window.addEventListener("scroll", handleScrollState, { passive: true });
     return () => window.removeEventListener("scroll", handleScrollState);
   }, []);
 
-  // Scroll spy to detect active section on the homepage
+  // Scroll spy to detect active section on the homepage (rAF-throttled)
   useEffect(() => {
     if (pathname !== "/") {
       if (pathname.startsWith("/projects")) {
@@ -56,11 +62,11 @@ export default function Navbar() {
     }
 
     const sections = ["home", "about", "projects", "services", "process", "team", "contact"];
+    let ticking = false;
 
-    const handleScrollSpy = () => {
+    const updateActive = () => {
       const scrollPosition = window.scrollY + 160;
 
-      // Check bottom of page
       if (
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 60
@@ -71,17 +77,23 @@ export default function Navbar() {
 
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i]);
-        if (el) {
-          const top = el.offsetTop;
-          if (scrollPosition >= top) {
-            setActiveSection(sections[i]);
-            break;
-          }
+        if (el && scrollPosition >= el.offsetTop) {
+          setActiveSection(sections[i]);
+          break;
         }
       }
     };
 
-    handleScrollSpy();
+    const handleScrollSpy = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        updateActive();
+        ticking = false;
+      });
+    };
+
+    updateActive();
     window.addEventListener("scroll", handleScrollSpy, { passive: true });
     return () => window.removeEventListener("scroll", handleScrollSpy);
   }, [pathname]);

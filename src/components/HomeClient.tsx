@@ -1,25 +1,28 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
-import Philosophy from "@/components/Philosophy";
-import FeaturedProjects from "@/components/FeaturedProjects";
-import Showcase from "@/components/Showcase";
-import Services from "@/components/Services";
-import Process from "@/components/Process";
-import Team from "@/components/Team";
-import Testimonials from "@/components/Testimonials";
-import CTA from "@/components/CTA";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
-import QuoteModal from "@/components/QuoteModal";
-import StoryModal from "@/components/StoryModal";
-import WhatsAppSticky from "@/components/WhatsAppSticky";
 import { ModalProvider } from "@/context/ModalContext";
 import { Project, Service, TeamMember, Testimonial } from "@/types";
 import { PublicHomepageSection, PublicStatistic } from "@/lib/cms/public-data";
+
+// Dynamically lazy-load below-the-fold sections & modals to reduce initial JS bundle size
+const Philosophy = dynamic(() => import("@/components/Philosophy"));
+const FeaturedProjects = dynamic(() => import("@/components/FeaturedProjects"));
+const Showcase = dynamic(() => import("@/components/Showcase"));
+const Services = dynamic(() => import("@/components/Services"));
+const Process = dynamic(() => import("@/components/Process"));
+const Team = dynamic(() => import("@/components/Team"));
+const Testimonials = dynamic(() => import("@/components/Testimonials"));
+const CTA = dynamic(() => import("@/components/CTA"));
+const Contact = dynamic(() => import("@/components/Contact"));
+const Footer = dynamic(() => import("@/components/Footer"));
+const QuoteModal = dynamic(() => import("@/components/QuoteModal"), { ssr: false });
+const StoryModal = dynamic(() => import("@/components/StoryModal"), { ssr: false });
+const WhatsAppSticky = dynamic(() => import("@/components/WhatsAppSticky"), { ssr: false });
 
 interface HomeClientProps {
   projects: Project[];

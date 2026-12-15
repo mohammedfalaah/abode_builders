@@ -5,6 +5,11 @@ import { Plus, Edit3, Trash2, X, Loader2, Star } from "lucide-react";
 import { useToast } from "./ToastContext";
 import ConfirmModal from "./ConfirmModal";
 import ImagePickerField from "./ImagePickerField";
+import {
+  getCachedAdminData,
+  setCachedAdminData,
+  invalidateAdminCache,
+} from "@/lib/cms/admin-cache";
 
 interface TestimonialRow {
   id: string;
@@ -39,20 +44,31 @@ const EMPTY_TESTIMONIAL: Omit<TestimonialRow, "id"> = {
 
 export default function TestimonialsManager() {
   const { toast } = useToast();
-  const [items, setItems] = useState<TestimonialRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = getCachedAdminData<TestimonialRow[]>("testimonials");
+  const [items, setItems] = useState<TestimonialRow[]>(cached.data || []);
+  const [loading, setLoading] = useState(!cached.data);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_TESTIMONIAL);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TestimonialRow | null>(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (force = false) => {
+    const c = getCachedAdminData<TestimonialRow[]>("testimonials");
+    if (!force && c.data && !c.isStale) {
+      setItems(c.data);
+      setLoading(false);
+      return;
+    }
+    if (!c.data) setLoading(true);
     try {
       const res = await fetch("/api/admin/testimonials");
       const json = await res.json();
-      if (res.ok) setItems(json.items || []);
+      if (res.ok) {
+        const list = json.items || [];
+        setItems(list);
+        setCachedAdminData("testimonials", list);
+      }
     } finally {
       setLoading(false);
     }
@@ -80,8 +96,10 @@ export default function TestimonialsManager() {
         return;
       }
       toast(editingId ? "Testimonial updated" : "Testimonial added", "success");
+      invalidateAdminCache("testimonials");
+      invalidateAdminCache("overview");
       setModalOpen(false);
-      loadData();
+      loadData(true);
     } finally {
       setSaving(false);
     }

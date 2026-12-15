@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAdmin, AdminRole } from "@/lib/auth/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -63,6 +63,7 @@ export function createCollectionHandlers(options: {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
+      revalidateTag("cms-content", "max");
       (options.revalidatePaths || ["/"]).forEach((p) => revalidatePath(p));
       return NextResponse.json({ item: data }, { status: 201 });
     } catch {
@@ -105,6 +106,8 @@ export function createItemHandlers(options: {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
+      revalidateTag("cms-content", "max");
+      revalidateTag("cms-content", "max");
       (options.revalidatePaths || ["/"]).forEach((p) => revalidatePath(p));
       return NextResponse.json({ item: data });
     } catch {
@@ -131,6 +134,7 @@ export function createItemHandlers(options: {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    revalidateTag("cms-content", "max");
     (options.revalidatePaths || ["/"]).forEach((p) => revalidatePath(p));
     return NextResponse.json({ success: true });
   };

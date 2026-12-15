@@ -42,6 +42,26 @@ export async function createServerSupabaseClient() {
 }
 
 /**
+ * Cookie-less public Supabase client for ISR / static public pages.
+ * Does NOT call cookies(), allowing Next.js to statically generate and cache public routes.
+ */
+export function createPublicSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = getPublishableKey();
+
+  if (!url || !anonKey) {
+    return null;
+  }
+
+  return createSupabaseJsClient(url, anonKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+}
+
+/**
  * Server-only admin client using SUPABASE_SERVICE_ROLE_KEY.
  * NEVER import this file into client components.
  */
