@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
+import { Project } from "@/types";
 import ProjectCard from "./ProjectCard";
 
 const CATEGORIES = [
@@ -15,10 +16,14 @@ const CATEGORIES = [
   "Interior",
 ];
 
-export default function FeaturedProjects() {
+export default function FeaturedProjects({
+  projects = PROJECTS,
+}: {
+  projects?: Project[];
+}) {
   const [activeCategory, setActiveCategory] = useState("All Projects");
 
-  const filteredProjects = PROJECTS.filter((p) => {
+  const filteredProjects = projects.filter((p) => {
     if (activeCategory === "All Projects") return true;
     return p.categories.includes(activeCategory) || p.category === activeCategory;
   });

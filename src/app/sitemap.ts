@@ -1,10 +1,11 @@
 import { MetadataRoute } from "next";
-import { PROJECTS } from "@/data/projects";
+import { getPublishedProjects } from "@/lib/cms/public-data";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://abodebuilders.com";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://abodebuilders.com";
+  const projects = await getPublishedProjects();
 
-  const projectUrls = PROJECTS.map((project) => ({
+  const projectUrls = projects.map((project) => ({
     url: `${baseUrl}/projects/${project.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly" as const,

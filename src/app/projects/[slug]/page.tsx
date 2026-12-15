@@ -1,7 +1,10 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PROJECTS } from "@/data/projects";
+import { getPublishedProjectBySlug, getPublishedProjects } from "@/lib/cms/public-data";
 import ProjectDetailView from "./ProjectDetailView";
+
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{
@@ -10,14 +13,15 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  return PROJECTS.map((project) => ({
+  const projects = await getPublishedProjects().catch(() => PROJECTS);
+  return projects.map((project) => ({
     slug: project.slug,
   }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = PROJECTS.find((p) => p.slug === slug);
+  const project = await getPublishedProjectBySlug(slug);
 
   if (!project) {
     return {
@@ -45,16 +49,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProjectPage({ params }: PageProps) {
   const { slug } = await params;
-  const project = PROJECTS.find((p) => p.slug === slug);
+  const projects = await getPublishedProjects();
+  const project = projects.find((p) => p.slug === slug);
 
   if (!project) {
     notFound();
   }
 
-  const currentIndex = PROJECTS.findIndex((p) => p.slug === slug);
-  const nextIndex = (currentIndex + 1) % PROJECTS.length;
-  const nextProject = PROJECTS[nextIndex];
-  const relatedProjects = PROJECTS.filter((p) => p.slug !== slug).slice(0, 2);
+  const currentIndex = projects.findIndex((p) => p.slug === slug);
+  const nextIndex = (currentIndex + 1) % projects.length;
+  const nextProject = projects[nextIndex];
+  const relatedProjects = projects.filter((p) => p.slug !== slug).slice(0, 2);
 
   return (
     <ProjectDetailView

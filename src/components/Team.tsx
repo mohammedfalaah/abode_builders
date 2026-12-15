@@ -5,9 +5,14 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Compass, MapPin } from "lucide-react";
 import { TEAM_MEMBERS } from "@/data/team";
+import { TeamMember } from "@/types";
 import { useModal } from "@/context/ModalContext";
 
-export default function Team() {
+export default function Team({
+  members = TEAM_MEMBERS,
+}: {
+  members?: TeamMember[];
+}) {
   const { openQuote } = useModal();
 
   return (
@@ -59,7 +64,7 @@ export default function Team() {
 
         {/* Team Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {TEAM_MEMBERS.map((member, idx) => (
+          {members.map((member, idx) => (
             <motion.div
               key={member.id}
               initial={{ opacity: 0, y: 25 }}

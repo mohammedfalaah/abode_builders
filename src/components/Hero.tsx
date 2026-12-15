@@ -9,8 +9,24 @@ import { COMPANY_INFO } from "@/data/company";
 import { useModal } from "@/context/ModalContext";
 import HeroStats from "./HeroStats";
 
-export default function Hero() {
+import { PublicStatistic } from "@/lib/cms/public-data";
+
+interface HeroProps {
+  stats?: PublicStatistic[];
+  heroContent?: Record<string, string>;
+}
+
+export default function Hero({ stats, heroContent }: HeroProps = {}) {
   const { openStory, openQuote } = useModal();
+  const eyebrow = heroContent?.eyebrow || COMPANY_INFO.tagline;
+  const headline = heroContent?.headline || "Modern Homes.";
+  const highlighted = heroContent?.highlightedHeadline || "Earthy Feels.";
+  const description =
+    heroContent?.description ||
+    "Thoughtfully designed, expertly built homes that blend modern living with the warmth of nature.";
+  const primaryImage =
+    heroContent?.primaryImage ||
+    "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2400&auto=format&fit=crop";
 
   return (
     <section id="home" className="relative min-h-screen w-full flex flex-col justify-between overflow-hidden bg-[#F8F6F1] text-[#252522]">
@@ -23,7 +39,7 @@ export default function Hero() {
           className="relative w-full h-full"
         >
           <Image
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2400&auto=format&fit=crop"
+            src={primaryImage}
             alt="Abode Builders - Modern Tropical Luxury Residence"
             fill
             priority
@@ -48,7 +64,7 @@ export default function Hero() {
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#8A7158]" />
             <span className="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#8A7158] font-bold">
-              {COMPANY_INFO.tagline}
+              {eyebrow}
             </span>
           </motion.div>
 
@@ -59,10 +75,10 @@ export default function Hero() {
             transition={{ duration: 1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="font-serif text-5xl sm:text-7xl lg:text-8xl tracking-tight text-[#252522] leading-[1.05]"
           >
-            Modern Homes.{" "}
+            {headline}{" "}
             <br />
             <span className="italic font-normal text-[#8A7158]">
-              Earthy Feels.
+              {highlighted}
             </span>
           </motion.h1>
 
@@ -73,7 +89,7 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 0.55 }}
             className="mt-6 sm:mt-8 text-base sm:text-xl text-[#252522]/80 font-normal max-w-2xl leading-relaxed"
           >
-            Thoughtfully designed, expertly built homes that blend modern living with the warmth of nature.
+            {description}
           </motion.p>
 
           {/* Action CTAs */}
@@ -107,7 +123,7 @@ export default function Hero() {
 
       {/* Floating Hero Statistics Bar with Watch Story Trigger */}
       <div className="relative z-10 w-full">
-        <HeroStats />
+        <HeroStats stats={stats} />
       </div>
     </section>
   );

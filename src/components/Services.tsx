@@ -5,11 +5,18 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Check, Plus, Minus } from "lucide-react";
 import { SERVICES } from "@/data/services";
+import { Service } from "@/types";
 import { useModal } from "@/context/ModalContext";
 
-export default function Services() {
+export default function Services({
+  services = SERVICES,
+}: {
+  services?: Service[];
+}) {
   const { openQuote } = useModal();
-  const [expandedService, setExpandedService] = useState<string | null>(SERVICES[0].id);
+  const [expandedService, setExpandedService] = useState<string | null>(
+    services[0]?.id || null
+  );
 
   const toggleExpand = (id: string) => {
     setExpandedService(expandedService === id ? null : id);
@@ -39,7 +46,7 @@ export default function Services() {
 
         {/* 6 Elegant Service Cards in Soft White */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {SERVICES.map((service, idx) => {
+          {services.map((service, idx) => {
             const isExpanded = expandedService === service.id;
 
             return (

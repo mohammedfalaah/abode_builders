@@ -5,17 +5,22 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, ChevronLeft, ChevronRight, Quote, MapPin } from "lucide-react";
 import { TESTIMONIALS } from "@/data/testimonials";
+import { Testimonial } from "@/types";
 
-export default function Testimonials() {
+export default function Testimonials({
+  testimonials = TESTIMONIALS,
+}: {
+  testimonials?: Testimonial[];
+}) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const current = TESTIMONIALS[currentIndex];
+  const current = testimonials[currentIndex] || testimonials[0];
 
   const handlePrev = () => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : TESTIMONIALS.length - 1));
+    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : testimonials.length - 1));
   };
 
   const handleNext = () => {
-    setCurrentIndex((prev) => (prev < TESTIMONIALS.length - 1 ? prev + 1 : 0));
+    setCurrentIndex((prev) => (prev < testimonials.length - 1 ? prev + 1 : 0));
   };
 
   return (
@@ -140,7 +145,7 @@ export default function Testimonials() {
 
         {/* Bottom Pagination Dots */}
         <div className="flex items-center justify-center gap-2 mt-8">
-          {TESTIMONIALS.map((t, idx) => (
+          {testimonials.map((t, idx) => (
             <button
               key={t.id}
               onClick={() => setCurrentIndex(idx)}

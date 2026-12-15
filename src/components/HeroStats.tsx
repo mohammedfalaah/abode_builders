@@ -5,9 +5,16 @@ import { motion } from "framer-motion";
 import { Play } from "lucide-react";
 import { COMPANY_INFO } from "@/data/company";
 import { useModal } from "@/context/ModalContext";
+import { PublicStatistic } from "@/lib/cms/public-data";
 
-export default function HeroStats() {
+export default function HeroStats({
+  stats,
+}: {
+  stats?: PublicStatistic[];
+}) {
   const { openStory } = useModal();
+  const displayStats =
+    stats && stats.length > 0 ? stats : COMPANY_INFO.stats;
 
   return (
     <div className="border-t border-[#E8DDCC] bg-[#F8F6F1]/95 backdrop-blur-md py-6 sm:py-8 text-[#252522]">
@@ -15,7 +22,7 @@ export default function HeroStats() {
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10">
           {/* Key Metric Numbers */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 w-full lg:w-auto flex-1">
-            {COMPANY_INFO.stats.map((stat, idx) => (
+            {displayStats.map((stat, idx) => (
               <motion.div
                 key={stat.label}
                 initial={{ opacity: 0, y: 15 }}

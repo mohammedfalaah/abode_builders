@@ -63,13 +63,31 @@ export default function Contact() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
 
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: formData.fullName,
+          phone_number: formData.phoneNumber,
+          email: formData.email,
+          project_location: formData.projectLocation,
+          project_type: formData.projectType,
+          estimated_budget: formData.estimatedBudget,
+          message: formData.message,
+          source: "website_contact",
+        }),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        setErrors({ message: json.error || "Unable to submit enquiry. Please try again." });
+        return;
+      }
       setSubmitted(true);
       try {
         confetti({
@@ -81,7 +99,11 @@ export default function Contact() {
       } catch {
         // Fallback
       }
-    }, 800);
+    } catch {
+      setErrors({ message: "Network error. Please try again." });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleReset = () => {
