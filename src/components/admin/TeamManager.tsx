@@ -5,6 +5,11 @@ import { Plus, Edit3, Trash2, X, Loader2, ArrowUp, ArrowDown } from "lucide-reac
 import { useToast } from "./ToastContext";
 import ConfirmModal from "./ConfirmModal";
 import ImagePickerField from "./ImagePickerField";
+import {
+  getCachedAdminData,
+  setCachedAdminData,
+  invalidateAdminCache,
+} from "@/lib/cms/admin-cache";
 
 interface TeamRow {
   id: string;
@@ -39,20 +44,31 @@ const EMPTY_TEAM: Omit<TeamRow, "id"> = {
 
 export default function TeamManager() {
   const { toast } = useToast();
-  const [items, setItems] = useState<TeamRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = getCachedAdminData<TeamRow[]>("team");
+  const [items, setItems] = useState<TeamRow[]>(cached.data || []);
+  const [loading, setLoading] = useState(!cached.data);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_TEAM);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TeamRow | null>(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (force = false) => {
+    const c = getCachedAdminData<TeamRow[]>("team");
+    if (!force && c.data && !c.isStale) {
+      setItems(c.data);
+      setLoading(false);
+      return;
+    }
+    if (!c.data) setLoading(true);
     try {
       const res = await fetch("/api/admin/team");
       const json = await res.json();
-      if (res.ok) setItems(json.items || []);
+      if (res.ok) {
+        const list = json.items || [];
+        setItems(list);
+        setCachedAdminData("team", list);
+      }
     } finally {
       setLoading(false);
     }
@@ -78,8 +94,10 @@ export default function TeamManager() {
         return;
       }
       toast(editingId ? "Team profile updated" : "Team member added", "success");
+      invalidateAdminCache("team");
+      invalidateAdminCache("overview");
       setModalOpen(false);
-      loadData();
+      loadData(true);
     } finally {
       setSaving(false);
     }
@@ -93,7 +111,8 @@ export default function TeamManager() {
     });
     if (res.ok) {
       toast(!item.is_active ? "Member published" : "Member unpublished", "success");
-      loadData();
+      invalidateAdminCache("team");
+      loadData(true);
     }
   };
 
@@ -111,8 +130,10 @@ export default function TeamManager() {
     const res = await fetch(`/api/admin/team/${deleteTarget.id}`, { method: "DELETE" });
     if (res.ok) {
       toast("Team member removed", "info");
+      invalidateAdminCache("team");
+      invalidateAdminCache("overview");
       setDeleteTarget(null);
-      loadData();
+      loadData(true);
     }
   };
 

@@ -94,6 +94,7 @@ export default function EnquiriesManager() {
     });
     if (res.ok) {
       toast(`Status updated to ${STATUS_LABELS[status]}`, "success");
+      window.dispatchEvent(new Event("abode:enquiries-updated"));
       loadData();
     } else {
       toast("Failed to update status", "error");

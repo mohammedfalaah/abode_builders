@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -31,30 +31,30 @@ import { AdminProfile } from "@/lib/auth/admin";
 import { useToast } from "./ToastContext";
 
 const ADMIN_NAV = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { name: "Projects", href: "/admin/projects", icon: Building2 },
-  { name: "Team Members", href: "/admin/team", icon: Users },
-  { name: "Services", href: "/admin/services", icon: Briefcase },
-  { name: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote },
-  { name: "Gallery", href: "/admin/gallery", icon: Images },
-  { name: "Customer Enquiries", href: "/admin/enquiries", icon: Inbox },
-  { name: "Homepage Content", href: "/admin/homepage", icon: Home },
-  { name: "Pages & SEO", href: "/admin/seo", icon: Globe },
-  { name: "Media Library", href: "/admin/media", icon: FolderOpen },
-  { name: "Settings", href: "/admin/settings", icon: Settings },
+  { name: "Dashboard", href: "/admin", icon: LayoutDashboard, title: "Dashboard", breadcrumb: "Overview" },
+  { name: "Projects", href: "/admin/projects", icon: Building2, title: "Projects", breadcrumb: "Projects & Categories" },
+  { name: "Team Members", href: "/admin/team", icon: Users, title: "Team Members", breadcrumb: "Studio Team" },
+  { name: "Services", href: "/admin/services", icon: Briefcase, title: "Services", breadcrumb: "Services Management" },
+  { name: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote, title: "Testimonials", breadcrumb: "Client Reviews" },
+  { name: "Gallery", href: "/admin/gallery", icon: Images, title: "Gallery", breadcrumb: "Project Photography" },
+  { name: "Customer Enquiries", href: "/admin/enquiries", icon: Inbox, title: "Customer Enquiries", breadcrumb: "Leads & Follow-ups" },
+  { name: "Homepage Content", href: "/admin/homepage", icon: Home, title: "Homepage Content", breadcrumb: "Sections & Statistics" },
+  { name: "Pages & SEO", href: "/admin/seo", icon: Globe, title: "Pages & SEO", breadcrumb: "Metadata & Sitemap" },
+  { name: "Media Library", href: "/admin/media", icon: FolderOpen, title: "Media Library", breadcrumb: "Supabase Storage" },
+  { name: "Settings", href: "/admin/settings", icon: Settings, title: "Website Settings", breadcrumb: "Global Config" },
 ];
 
 interface AdminShellProps {
   profile: AdminProfile;
-  title: string;
+  title?: string;
   breadcrumb?: string;
   children: React.ReactNode;
 }
 
 export default function AdminShell({
   profile,
-  title,
-  breadcrumb,
+  title: titleProp,
+  breadcrumb: breadcrumbProp,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
@@ -64,41 +64,68 @@ export default function AdminShell({
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [newEnquiriesCount, setNewEnquiriesCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
+
+  const routeMeta = useMemo(() => {
+    if (pathname.startsWith("/admin/profile")) {
+      return { title: "Admin Profile", breadcrumb: "Account & Security" };
+    }
+    const found = ADMIN_NAV.find((item) =>
+      item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href)
+    );
+    return found
+      ? { title: found.title, breadcrumb: found.breadcrumb }
+      : { title: "Dashboard", breadcrumb: "Overview" };
+  }, [pathname]);
+
+  const title = titleProp || routeMeta.title;
+  const breadcrumb = breadcrumbProp || routeMeta.breadcrumb;
 
   useEffect(() => {
     setSidebarOpen(false);
+    setPendingPath(null);
   }, [pathname]);
 
-  useEffect(() => {
-    fetch("/api/admin/overview")
+  const fetchEnquiryCount = useCallback(() => {
+    fetch("/api/admin/enquiries/count")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data?.stats?.newEnquiries !== undefined) {
-          setNewEnquiriesCount(data.stats.newEnquiries);
+        if (typeof data?.newEnquiries === "number") {
+          setNewEnquiriesCount(data.newEnquiries);
         }
       })
       .catch(() => {});
-  }, [pathname]);
+  }, []);
 
-  const handleLogout = async () => {
+  // Fetch badge count once on mount + when enquiries are updated (NOT on every tab switch)
+  useEffect(() => {
+    fetchEnquiryCount();
+    const onUpdated = () => fetchEnquiryCount();
+    window.addEventListener("abode:enquiries-updated", onUpdated);
+    return () => window.removeEventListener("abode:enquiries-updated", onUpdated);
+  }, [fetchEnquiryCount]);
+
+  const handleLogout = useCallback(async () => {
     try {
       if (isSupabaseConfiguredClient()) {
         const supabase = createClient();
         await supabase.auth.signOut();
       }
       toast("Signed out successfully", "info");
-      router.push("/admin/login");
-      router.refresh();
+      window.location.href = "/admin/login";
     } catch {
-      router.push("/admin/login");
+      window.location.href = "/admin/login";
     }
-  };
+  }, [toast]);
 
-  const handleGlobalSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchTerm.trim()) return;
-    router.push(`/admin/projects?search=${encodeURIComponent(searchTerm.trim())}`);
-  };
+  const handleGlobalSearch = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!searchTerm.trim()) return;
+      router.push(`/admin/projects?search=${encodeURIComponent(searchTerm.trim())}`);
+    },
+    [router, searchTerm]
+  );
 
   return (
     <div className="min-h-screen bg-[#F8F6F1] text-[#252522] flex">
@@ -110,7 +137,7 @@ export default function AdminShell({
         />
       )}
 
-      {/* Left Sidebar */}
+      {/* Left Sidebar (Persistent across route transitions) */}
       <aside
         className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-68 bg-white border-r border-[#E8DDCC] flex flex-col justify-between transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
@@ -118,12 +145,13 @@ export default function AdminShell({
       >
         {/* Top Logo */}
         <div className="p-5 border-b border-[#E8DDCC] flex items-center justify-between">
-          <Link href="/admin" className="flex items-center gap-3">
+          <Link href="/admin" prefetch={true} className="flex items-center gap-3">
             <div className="relative h-8 w-32">
               <Image
                 src="/logo-dark.png"
                 alt="ABODE BUILDERS"
                 fill
+                priority
                 className="object-contain object-left"
               />
             </div>
@@ -144,16 +172,21 @@ export default function AdminShell({
         <nav className="flex-1 overflow-y-auto p-3.5 space-y-1">
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
+            const currentPath = pendingPath || pathname;
             const isActive =
               item.href === "/admin"
-                ? pathname === "/admin"
-                : pathname.startsWith(item.href);
+                ? currentPath === "/admin"
+                : currentPath.startsWith(item.href);
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
+                prefetch={true}
+                onClick={() => {
+                  if (pathname !== item.href) setPendingPath(item.href);
+                }}
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors ${
                   isActive
                     ? "bg-[#252522] text-[#F8F6F1] shadow-sm"
                     : "text-[#252522]/75 hover:bg-[#F8F6F1] hover:text-[#252522]"
@@ -187,6 +220,7 @@ export default function AdminShell({
         <div className="p-3.5 border-t border-[#E8DDCC] space-y-1 bg-[#F8F6F1]/50">
           <Link
             href="/admin/profile"
+            prefetch={true}
             className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-[#252522]/80 hover:bg-white transition-colors"
           >
             <UserCircle className="w-4 h-4 text-[#8A7158]" />
@@ -194,6 +228,7 @@ export default function AdminShell({
           </Link>
           <Link
             href="/admin/profile#password"
+            prefetch={true}
             className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-[#252522]/80 hover:bg-white transition-colors"
           >
             <KeyRound className="w-4 h-4 text-[#8A7158]" />
@@ -225,7 +260,7 @@ export default function AdminShell({
               <div className="flex items-center gap-1.5 text-[11px] text-[#8A7158] font-medium">
                 <span>Admin</span>
                 <ChevronRight className="w-3 h-3" />
-                <span className="truncate">{breadcrumb || title}</span>
+                <span className="truncate">{breadcrumb}</span>
               </div>
               <h1 className="text-lg sm:text-xl font-semibold text-[#252522] truncate">
                 {title}
@@ -234,7 +269,6 @@ export default function AdminShell({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Search */}
             <form onSubmit={handleGlobalSearch} className="hidden md:block relative">
               <Search className="w-3.5 h-3.5 text-[#8A7158] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -246,9 +280,9 @@ export default function AdminShell({
               />
             </form>
 
-            {/* Notifications */}
             <Link
               href="/admin/enquiries"
+              prefetch={true}
               className="relative p-2 rounded-xl border border-[#E8DDCC] bg-[#F8F6F1] hover:border-[#8A7158] transition-colors"
               aria-label="Enquiry notifications"
             >
@@ -260,7 +294,6 @@ export default function AdminShell({
               )}
             </Link>
 
-            {/* View Website */}
             <Link
               href="/"
               target="_blank"
@@ -270,7 +303,6 @@ export default function AdminShell({
               <ExternalLink className="w-3.5 h-3.5 text-[#8A7158]" />
             </Link>
 
-            {/* Profile Dropdown */}
             <div className="relative">
               <button
                 onClick={() => setProfileMenuOpen(!profileMenuOpen)}

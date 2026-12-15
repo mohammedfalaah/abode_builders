@@ -11,8 +11,8 @@ import {
   MessageSquareQuote,
   Plus,
   ArrowUpRight,
-  Loader2,
 } from "lucide-react";
+import { getCachedAdminData, setCachedAdminData } from "@/lib/cms/admin-cache";
 
 interface OverviewData {
   stats: {
@@ -46,23 +46,36 @@ interface OverviewData {
 }
 
 export default function DashboardClient() {
-  const [data, setData] = useState<OverviewData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cached = getCachedAdminData<OverviewData>("overview");
+  const [data, setData] = useState<OverviewData | null>(cached.data);
+  const [loading, setLoading] = useState(!cached.data);
 
   useEffect(() => {
+    if (cached.data && !cached.isStale) return;
     fetch("/api/admin/overview")
       .then((res) => (res.ok ? res.json() : null))
-      .then((json) => setData(json))
+      .then((json) => {
+        if (json) {
+          setData(json);
+          setCachedAdminData("overview", json);
+        }
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [cached.data, cached.isStale]);
 
-  if (loading) {
+  if (loading && !data) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center text-[#8A7158] gap-3">
-        <Loader2 className="w-7 h-7 animate-spin" />
-        <span className="text-xs uppercase tracking-widest font-semibold">
-          Loading Studio Analytics...
-        </span>
+      <div className="space-y-6 animate-pulse">
+        <div className="h-20 rounded-2xl bg-white border border-[#E8DDCC]" />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-28 rounded-2xl bg-white border border-[#E8DDCC]" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="h-44 rounded-2xl bg-white border border-[#E8DDCC]" />
+          <div className="h-44 rounded-2xl bg-white border border-[#E8DDCC]" />
+        </div>
       </div>
     );
   }

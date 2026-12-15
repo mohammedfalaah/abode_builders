@@ -5,6 +5,10 @@ import { Plus, Edit3, Trash2, X, Loader2, ArrowUp, ArrowDown } from "lucide-reac
 import { useToast } from "./ToastContext";
 import ConfirmModal from "./ConfirmModal";
 import ImagePickerField from "./ImagePickerField";
+import {
+  getCachedAdminData,
+  setCachedAdminData,
+} from "@/lib/cms/admin-cache";
 
 interface ServiceRow {
   id: string;
@@ -37,8 +41,9 @@ const EMPTY_SERVICE: Omit<ServiceRow, "id"> = {
 
 export default function ServicesManager() {
   const { toast } = useToast();
-  const [items, setItems] = useState<ServiceRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = getCachedAdminData<ServiceRow[]>("services");
+  const [items, setItems] = useState<ServiceRow[]>(cached.data || []);
+  const [loading, setLoading] = useState(!cached.data);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_SERVICE);
@@ -47,12 +52,22 @@ export default function ServicesManager() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ServiceRow | null>(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (force = false) => {
+    const c = getCachedAdminData<ServiceRow[]>("services");
+    if (!force && c.data && !c.isStale) {
+      setItems(c.data);
+      setLoading(false);
+      return;
+    }
+    if (!c.data) setLoading(true);
     try {
       const res = await fetch("/api/admin/services");
       const json = await res.json();
-      if (res.ok) setItems(json.items || []);
+      if (res.ok) {
+        const list = json.items || [];
+        setItems(list);
+        setCachedAdminData("services", list);
+      }
     } finally {
       setLoading(false);
     }
@@ -87,7 +102,7 @@ export default function ServicesManager() {
       }
       toast(editingId ? "Service updated" : "Service created", "success");
       setModalOpen(false);
-      loadData();
+      loadData(true);
     } finally {
       setSaving(false);
     }
@@ -101,7 +116,7 @@ export default function ServicesManager() {
     });
     if (res.ok) {
       toast(!item.is_published ? "Service published" : "Service unpublished", "success");
-      loadData();
+      loadData(true);
     }
   };
 
@@ -120,7 +135,7 @@ export default function ServicesManager() {
     if (res.ok) {
       toast("Service deleted", "info");
       setDeleteTarget(null);
-      loadData();
+      loadData(true);
     }
   };
 

@@ -19,6 +19,10 @@ export async function GET() {
     teamRes,
     enquiriesRes,
     newEnquiriesRes,
+    contactedRes,
+    followUpRes,
+    convertedRes,
+    closedRes,
     testimonialsRes,
     recentEnquiriesRes,
     recentProjectsRes,
@@ -38,6 +42,22 @@ export async function GET() {
       .select("id", { count: "exact", head: true })
       .eq("status", "new"),
     supabase
+      .from("enquiries")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "contacted"),
+    supabase
+      .from("enquiries")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "follow_up"),
+    supabase
+      .from("enquiries")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "converted"),
+    supabase
+      .from("enquiries")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "closed"),
+    supabase
       .from("testimonials")
       .select("id", { count: "exact", head: true })
       .eq("is_published", true),
@@ -48,28 +68,10 @@ export async function GET() {
       .limit(5),
     supabase
       .from("projects")
-      .select("id, title, slug, category_name, location, completion_year, is_published, is_featured, thumbnail_image, created_at")
+      .select("id, title, slug, category_name, location, completion_year, is_published, is_featured")
       .order("created_at", { ascending: false })
       .limit(5),
   ]);
-
-  // Enquiry status breakdown
-  const { data: allEnquiryStatuses } = await supabase
-    .from("enquiries")
-    .select("status");
-
-  const statusCounts = {
-    new: 0,
-    contacted: 0,
-    follow_up: 0,
-    converted: 0,
-    closed: 0,
-  };
-  (allEnquiryStatuses || []).forEach((item) => {
-    if (item.status in statusCounts) {
-      statusCounts[item.status as keyof typeof statusCounts] += 1;
-    }
-  });
 
   return NextResponse.json({
     stats: {
@@ -80,7 +82,13 @@ export async function GET() {
       newEnquiries: newEnquiriesRes.count ?? 0,
       publishedTestimonials: testimonialsRes.count ?? 0,
     },
-    statusCounts,
+    statusCounts: {
+      new: newEnquiriesRes.count ?? 0,
+      contacted: contactedRes.count ?? 0,
+      follow_up: followUpRes.count ?? 0,
+      converted: convertedRes.count ?? 0,
+      closed: closedRes.count ?? 0,
+    },
     recentEnquiries: recentEnquiriesRes.data || [],
     recentProjects: recentProjectsRes.data || [],
   });

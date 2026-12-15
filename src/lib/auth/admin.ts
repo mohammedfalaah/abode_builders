@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export type AdminRole = "super_admin" | "editor";
@@ -19,7 +20,11 @@ export interface AdminSessionResult {
   error?: string;
 }
 
-export async function getAdminSession(): Promise<AdminSessionResult> {
+/**
+ * Request-memoized admin session check using React cache().
+ * Prevents duplicate Supabase Auth + profile queries within the same server request.
+ */
+export const getAdminSession = cache(async (): Promise<AdminSessionResult> => {
   if (!isSupabaseConfigured()) {
     return {
       authenticated: false,
@@ -34,19 +39,31 @@ export async function getAdminSession(): Promise<AdminSessionResult> {
     return { authenticated: false, configured: false, profile: null };
   }
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  // Prefer fast local JWT claims check, falling back to getUser()
+  let userId: string | null = null;
+  try {
+    const { data: claimsData } = await supabase.auth.getClaims();
+    userId = (claimsData?.claims?.sub as string) || null;
+  } catch {
+    userId = null;
+  }
 
-  if (authError || !user) {
-    return { authenticated: false, configured: true, profile: null };
+  if (!userId) {
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { authenticated: false, configured: true, profile: null };
+    }
+    userId = user.id;
   }
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("id, email, full_name, role, avatar_url, phone, is_active")
-    .eq("id", user.id)
+    .eq("id", userId)
     .single();
 
   if (profileError || !profile || !profile.is_active) {
@@ -72,7 +89,7 @@ export async function getAdminSession(): Promise<AdminSessionResult> {
     configured: true,
     profile: profile as AdminProfile,
   };
-}
+});
 
 export async function requireAdmin(requiredRole?: AdminRole) {
   const session = await getAdminSession();

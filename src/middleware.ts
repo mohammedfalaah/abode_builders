@@ -4,7 +4,6 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only intercept /admin routes
   if (!pathname.startsWith("/admin")) {
     return NextResponse.next();
   }
@@ -17,7 +16,6 @@ export async function middleware(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // Allow rendering login/setup notice if Supabase env vars aren't configured yet
   if (!supabaseUrl || !supabaseAnonKey) {
     if (isPublicAdminAuthRoute) {
       return NextResponse.next();
@@ -52,11 +50,16 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Use getClaims() for fast JWT verification (avoids ~350ms Auth network roundtrip on every tab click)
+  let isAuthenticated = false;
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    isAuthenticated = Boolean(!error && data?.claims?.sub);
+  } catch {
+    isAuthenticated = false;
+  }
 
-  if (!user && !isPublicAdminAuthRoute) {
+  if (!isAuthenticated && !isPublicAdminAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.searchParams.set("next", pathname);

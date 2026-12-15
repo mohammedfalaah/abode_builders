@@ -21,6 +21,11 @@ import {
 import { useToast } from "./ToastContext";
 import ConfirmModal from "./ConfirmModal";
 import ImagePickerField from "./ImagePickerField";
+import {
+  getCachedAdminData,
+  setCachedAdminData,
+  invalidateAdminCache,
+} from "@/lib/cms/admin-cache";
 
 interface GalleryItem {
   image_url: string;
@@ -105,9 +110,11 @@ const EMPTY_PROJECT: Omit<ProjectRow, "id" | "created_at"> = {
 
 export default function ProjectsManager() {
   const { toast } = useToast();
-  const [projects, setProjects] = useState<ProjectRow[]>([]);
-  const [categories, setCategories] = useState<CategoryRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedProj = getCachedAdminData<ProjectRow[]>("projects");
+  const cachedCat = getCachedAdminData<CategoryRow[]>("categories");
+  const [projects, setProjects] = useState<ProjectRow[]>(cachedProj.data || []);
+  const [categories, setCategories] = useState<CategoryRow[]>(cachedCat.data || []);
+  const [loading, setLoading] = useState(!cachedProj.data);
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -131,8 +138,16 @@ export default function ProjectsManager() {
   const [deleteTarget, setDeleteTarget] = useState<ProjectRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (force = false) => {
+    const cProj = getCachedAdminData<ProjectRow[]>("projects");
+    const cCat = getCachedAdminData<CategoryRow[]>("categories");
+    if (!force && cProj.data && !cProj.isStale && cCat.data && !cCat.isStale) {
+      setProjects(cProj.data);
+      setCategories(cCat.data);
+      setLoading(false);
+      return;
+    }
+    if (!cProj.data) setLoading(true);
     try {
       const [projRes, catRes] = await Promise.all([
         fetch("/api/admin/projects"),
@@ -140,8 +155,16 @@ export default function ProjectsManager() {
       ]);
       const projJson = await projRes.json();
       const catJson = await catRes.json();
-      if (projRes.ok) setProjects(projJson.projects || []);
-      if (catRes.ok) setCategories(catJson.items || []);
+      if (projRes.ok) {
+        const list = projJson.projects || [];
+        setProjects(list);
+        setCachedAdminData("projects", list);
+      }
+      if (catRes.ok) {
+        const cats = catJson.items || [];
+        setCategories(cats);
+        setCachedAdminData("categories", cats);
+      }
     } catch {
       toast("Failed to load projects", "error");
     } finally {
@@ -236,8 +259,10 @@ export default function ProjectsManager() {
       }
 
       toast(editingId ? "Project updated successfully" : "Project created successfully", "success");
+      invalidateAdminCache("projects");
+      invalidateAdminCache("overview");
       setModalOpen(false);
-      await loadData();
+      await loadData(true);
     } catch {
       toast("Error saving project", "error");
     } finally {
@@ -256,7 +281,9 @@ export default function ProjectsManager() {
         !proj.is_published ? "Project published live" : "Project moved to draft",
         "success"
       );
-      loadData();
+      invalidateAdminCache("projects");
+      invalidateAdminCache("overview");
+      loadData(true);
     } else {
       toast("Failed to update status", "error");
     }
@@ -295,8 +322,10 @@ export default function ProjectsManager() {
       });
       if (res.ok) {
         toast("Project deleted", "info");
+        invalidateAdminCache("projects");
+        invalidateAdminCache("overview");
         setDeleteTarget(null);
-        loadData();
+        loadData(true);
       } else {
         toast("Failed to delete project", "error");
       }
