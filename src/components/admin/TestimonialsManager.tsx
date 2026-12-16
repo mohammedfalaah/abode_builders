@@ -131,7 +131,7 @@ export default function TestimonialsManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between bg-white p-5 rounded-2xl border border-[#E8DDCC] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-[#E8DDCC] shadow-xs">
         <div>
           <h2 className="text-sm font-semibold">Client Testimonials</h2>
           <p className="text-xs text-[#252522]/60">
@@ -144,7 +144,7 @@ export default function TestimonialsManager() {
             setForm({ ...EMPTY_TESTIMONIAL, display_order: items.length + 1 });
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold"
         >
           <Plus className="w-4 h-4" />
           <span>Add Testimonial</span>

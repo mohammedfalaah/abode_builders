@@ -178,7 +178,7 @@ export default function SeoManager() {
               <button
                 onClick={() => handleSave(page)}
                 disabled={savingKey === page.page_key}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white font-semibold"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white font-semibold"
               >
                 {savingKey === page.page_key ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

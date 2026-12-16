@@ -139,7 +139,7 @@ export default function TeamManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between bg-white p-5 rounded-2xl border border-[#E8DDCC] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-[#E8DDCC] shadow-xs">
         <div>
           <h2 className="text-sm font-semibold">Studio Team Directory</h2>
           <p className="text-xs text-[#252522]/60">
@@ -152,7 +152,7 @@ export default function TeamManager() {
             setForm({ ...EMPTY_TEAM, display_order: items.length + 1 });
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold"
         >
           <Plus className="w-4 h-4" />
           <span>Add Team Member</span>
@@ -169,8 +169,65 @@ export default function TeamManager() {
             No team members added yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <>
+            {/* Mobile Stacked Cards */}
+            <div className="md:hidden divide-y divide-[#E8DDCC]">
+              {items.map((item) => (
+                <div key={item.id} className="p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.profile_photograph}
+                      alt={item.full_name}
+                      className="w-12 h-12 rounded-full object-cover border border-[#E8DDCC] shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm text-[#252522] truncate">{item.full_name}</p>
+                      <p className="text-xs text-[#8A7158] truncate">{item.designation}</p>
+                      <p className="text-[11px] text-[#252522]/60 truncate">
+                        {item.discipline} • {item.location}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      onClick={() => toggleActive(item)}
+                      className={`min-h-[36px] px-3 py-1 rounded-full text-[10px] font-bold uppercase ${
+                        item.is_active
+                          ? "bg-[#777B63]/15 text-[#777B63]"
+                          : "bg-[#E8DDCC] text-[#8A7158]"
+                      }`}
+                    >
+                      {item.is_active ? "Active" : "Hidden"}
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          setEditingId(item.id);
+                          setForm(item);
+                          setModalOpen(true);
+                        }}
+                        className="w-10 h-10 flex items-center justify-center rounded-xl border border-[#E8DDCC]"
+                        title="Edit"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setDeleteTarget(item)}
+                        className="w-10 h-10 flex items-center justify-center rounded-xl border border-[#E8DDCC] text-red-600"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#F8F6F1] border-b border-[#E8DDCC] text-[10px] uppercase tracking-wider text-[#8A7158] font-bold">
                   <th className="py-3 px-4">Member</th>
@@ -247,7 +304,8 @@ export default function TeamManager() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 

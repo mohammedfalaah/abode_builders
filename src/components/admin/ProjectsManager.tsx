@@ -393,9 +393,9 @@ export default function ProjectsManager() {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E8DDCC] shadow-xs flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E8DDCC] shadow-xs flex flex-col xl:flex-row gap-3.5 items-stretch xl:items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 flex-1">
+          <div className="relative sm:col-span-2 lg:flex-1 lg:min-w-[200px] lg:max-w-xs">
             <Search className="w-4 h-4 text-[#8A7158] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -405,7 +405,7 @@ export default function ProjectsManager() {
                 setPage(1);
               }}
               placeholder="Search projects..."
-              className="w-full rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] pl-10 pr-3 py-2 text-xs outline-none focus:border-[#8A7158]"
+              className="w-full min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] pl-10 pr-3 py-2 text-xs outline-none focus:border-[#8A7158]"
             />
           </div>
 
@@ -415,7 +415,7 @@ export default function ProjectsManager() {
               setFilterCategory(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full lg:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
           >
             <option value="all">All Categories</option>
             {categories.map((c) => (
@@ -431,7 +431,7 @@ export default function ProjectsManager() {
               setFilterStatus(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full lg:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
           >
             <option value="all">All Status</option>
             <option value="published">Published</option>
@@ -441,7 +441,7 @@ export default function ProjectsManager() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full lg:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
           >
             <option value="sort_order">Sort: Display Order</option>
             <option value="created_at">Sort: Newest First</option>
@@ -449,17 +449,17 @@ export default function ProjectsManager() {
           </select>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
           <button
             onClick={() => setCatModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#E8DDCC] bg-[#F8F6F1] hover:border-[#8A7158] text-xs font-medium text-[#252522]"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl border border-[#E8DDCC] bg-[#F8F6F1] hover:border-[#8A7158] text-xs font-medium text-[#252522]"
           >
             <FolderPlus className="w-3.5 h-3.5 text-[#8A7158]" />
             <span>Categories</span>
           </button>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-[#F8F6F1] text-xs font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-[#F8F6F1] text-xs font-semibold transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>Add Project</span>
@@ -482,8 +482,88 @@ export default function ProjectsManager() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <>
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden divide-y divide-[#E8DDCC]">
+              {paginated.map((proj) => (
+                <div key={proj.id} className="p-4 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-16 h-14 rounded-xl overflow-hidden bg-[#E8DDCC]/40 shrink-0 border border-[#E8DDCC]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={proj.thumbnail_image || proj.hero_image}
+                        alt={proj.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm text-[#252522] truncate">
+                        {proj.title}
+                      </p>
+                      <p className="text-[11px] text-[#8A7158] font-medium mt-0.5 truncate">
+                        {proj.category_name} • {proj.location} ({proj.completion_year})
+                      </p>
+                      <p className="text-[11px] text-[#252522]/50 truncate">/{proj.slug}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => togglePublish(proj)}
+                        className={`inline-flex items-center gap-1 min-h-[36px] px-3 py-1 rounded-full text-[10px] font-bold uppercase ${
+                          proj.is_published
+                            ? "bg-[#777B63]/15 text-[#777B63]"
+                            : "bg-[#E8DDCC]/60 text-[#8A7158]"
+                        }`}
+                      >
+                        {proj.is_published ? "Published" : "Draft"}
+                      </button>
+                      <button
+                        onClick={() => toggleFeatured(proj)}
+                        className={`min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border ${
+                          proj.is_featured
+                            ? "bg-[#D8C3A5]/40 border-[#8A7158] text-[#8A7158]"
+                            : "border-[#E8DDCC] text-[#252522]/40"
+                        }`}
+                        title="Toggle Featured"
+                      >
+                        <Star className={`w-4 h-4 ${proj.is_featured ? "fill-current" : ""}`} />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/projects/${proj.slug}`}
+                        target="_blank"
+                        className="w-10 h-10 flex items-center justify-center rounded-xl border border-[#E8DDCC] text-[#252522]/80"
+                        title="View live"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Link>
+                      <button
+                        onClick={() => openEditModal(proj)}
+                        className="w-10 h-10 flex items-center justify-center rounded-xl border border-[#E8DDCC] text-[#252522]/80"
+                        title="Edit"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setDeleteTarget(proj)}
+                        className="w-10 h-10 flex items-center justify-center rounded-xl border border-[#E8DDCC] text-red-600"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop & Tablet Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#F8F6F1] border-b border-[#E8DDCC] text-[10px] uppercase tracking-wider text-[#8A7158] font-bold">
                   <th className="py-3.5 px-4">Project</th>
@@ -602,7 +682,8 @@ export default function ProjectsManager() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
 
         {/* Pagination */}

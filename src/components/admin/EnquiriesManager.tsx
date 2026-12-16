@@ -146,23 +146,23 @@ export default function EnquiriesManager() {
   return (
     <div className="space-y-6">
       {/* Filters & Export */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E8DDCC] shadow-xs flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E8DDCC] shadow-xs flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 flex-1">
+          <div className="relative sm:col-span-2 lg:flex-1 lg:min-w-[200px] lg:max-w-xs">
             <Search className="w-4 h-4 text-[#8A7158] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customer, phone, location..."
-              className="w-full rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] pl-10 pr-3 py-2 text-xs outline-none focus:border-[#8A7158]"
+              className="w-full min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] pl-10 pr-3 py-2 text-xs outline-none focus:border-[#8A7158]"
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full lg:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
           >
             <option value="all">All Statuses</option>
             <option value="new">New</option>
@@ -176,21 +176,21 @@ export default function EnquiriesManager() {
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full lg:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
             title="From date"
           />
           <input
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full lg:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
             title="To date"
           />
         </div>
 
         <a
           href={exportCsvUrl()}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold transition-colors"
+          className="w-full xl:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold transition-colors"
         >
           <Download className="w-4 h-4" />
           <span>Export CSV</span>
@@ -208,8 +208,91 @@ export default function EnquiriesManager() {
             No customer enquiries match your filters.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <>
+            {/* Mobile Stacked Enquiry Cards (< md) */}
+            <div className="md:hidden divide-y divide-[#E8DDCC]">
+              {enquiries.map((enq) => {
+                const cleanPhone = enq.phone_number.replace(/[^0-9]/g, "");
+                return (
+                  <div key={enq.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-[#252522] truncate">
+                          {enq.customer_name}
+                        </p>
+                        <p className="text-xs text-[#252522]/60 truncate">{enq.email}</p>
+                      </div>
+                      <span className="text-[11px] text-[#252522]/55 shrink-0">
+                        {new Date(enq.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-[#8A7158] font-medium">
+                      {enq.project_type} • {enq.project_location}
+                      {enq.estimated_budget ? ` • ${enq.estimated_budget}` : ""}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={`tel:${enq.phone_number}`}
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] text-xs font-medium text-[#252522]"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-[#8A7158]" />
+                        <span>{enq.phone_number}</span>
+                      </a>
+                      {cleanPhone && (
+                        <a
+                          href={`https://wa.me/${cleanPhone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#777B63]/15 text-[#777B63] text-xs font-semibold"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <select
+                        value={enq.status}
+                        onChange={(e) =>
+                          updateStatus(enq.id, e.target.value as EnquiryRow["status"])
+                        }
+                        className="min-h-[40px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-1.5 text-xs font-semibold outline-none"
+                      >
+                        {Object.entries(STATUS_LABELS).map(([k, label]) => (
+                          <option key={k} value={k}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setSelected(enq)}
+                          className="w-10 h-10 flex items-center justify-center rounded-xl border border-[#E8DDCC]"
+                          title="View details & notes"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(enq)}
+                          className="w-10 h-10 flex items-center justify-center rounded-xl border border-[#E8DDCC] text-red-600"
+                          title="Delete enquiry"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#F8F6F1] border-b border-[#E8DDCC] text-[10px] uppercase tracking-wider text-[#8A7158] font-bold">
                   <th className="py-3 px-4">Customer</th>
@@ -299,7 +382,8 @@ export default function EnquiriesManager() {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 

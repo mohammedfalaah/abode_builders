@@ -292,7 +292,7 @@ export default function HomepageManager() {
             <button
               onClick={() => saveSection(heroSection)}
               disabled={savingKey === "hero"}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold"
             >
               {savingKey === "hero" ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

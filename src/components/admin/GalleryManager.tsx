@@ -129,22 +129,22 @@ export default function GalleryManager() {
   return (
     <div className="space-y-6">
       {/* Multi-Upload & Assign Bar */}
-      <div className="bg-white p-5 rounded-2xl border border-[#E8DDCC] shadow-xs flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[200px]">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E8DDCC] shadow-xs flex flex-col xl:flex-row gap-4 items-stretch xl:items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5">
+          <div className="relative lg:min-w-[200px]">
             <Search className="w-4 h-4 text-[#8A7158] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search captions or projects..."
-              className="w-full rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] pl-9 pr-3 py-2 text-xs outline-none"
+              className="w-full min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] pl-9 pr-3 py-2 text-xs outline-none"
             />
           </div>
 
           <select
             value={filterProject}
             onChange={(e) => setFilterProject(e.target.value)}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full sm:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
           >
             <option value="all">All Projects</option>
             {projects.map((p) => (
@@ -155,11 +155,11 @@ export default function GalleryManager() {
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:flex-wrap items-center gap-2.5">
           <select
             value={uploadProjectId}
             onChange={(e) => setUploadProjectId(e.target.value)}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full lg:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
           >
             <option value="">Assign to Project (Optional)</option>
             {projects.map((p) => (
@@ -172,7 +172,7 @@ export default function GalleryManager() {
           <select
             value={uploadCategory}
             onChange={(e) => setUploadCategory(e.target.value)}
-            className="rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
+            className="w-full lg:w-auto min-h-[44px] rounded-xl bg-[#F8F6F1] border border-[#E8DDCC] px-3 py-2 text-xs outline-none"
           >
             <option value="Exterior">Exterior</option>
             <option value="Interior">Interior</option>
@@ -180,7 +180,7 @@ export default function GalleryManager() {
             <option value="Materials">Materials</option>
           </select>
 
-          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold cursor-pointer transition-colors">
+          <label className="w-full lg:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#252522] hover:bg-[#8A7158] text-white text-xs font-semibold cursor-pointer transition-colors">
             {uploading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
